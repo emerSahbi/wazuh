@@ -3,8 +3,8 @@ name: wazuh-testing-lab
 hosts:
   - name: attacker
     base_box:
-      image: ubuntu-noble-x86_64
-      man_user: ubuntu
+      image: kali
+      man_user: debian
     flavor: m1.small
 
   - name: wazuh
