@@ -1,0 +1,12 @@
+---
+- name: Install tools on attacker
+  apt:
+    pkg:
+      - curl
+      - jq
+      - nmap
+      - net-tools
+      - sshpass
+      - python3
+      - python3-pip
+    update_cache: yes
