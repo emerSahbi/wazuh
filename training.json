@@ -1,0 +1,140 @@
+{
+  "title" : "Wazuh SIEM Testing Lab",
+  "description" : "Learn to deploy, configure, and use Wazuh — an open-source SIEM and XDR platform. You will install Wazuh, enroll agents, generate security events, and analyze alerts through the Wazuh dashboard.",
+  "prerequisites" : [],
+  "outcomes" : [
+    "Understanding Wazuh architecture (manager, indexer, dashboard)",
+    "Installing and verifying a Wazuh all-in-one deployment",
+    "Enrolling agents to a Wazuh manager",
+    "Generating and analyzing security alerts",
+    "Navigating the Wazuh dashboard for threat detection"
+  ],
+  "state" : "UNRELEASED",
+  "show_stepper_bar" : true,
+  "levels" : [
+    {
+      "title" : "Welcome to the Wazuh Lab",
+      "level_type" : "INFO_LEVEL",
+      "order" : 0,
+      "estimated_duration" : 0,
+      "minimal_possible_solve_time" : null,
+      "content" : "# Wazuh SIEM Testing Lab\n\n---\n\n### Overview\n\n**Wazuh** is a free, open-source security platform that provides unified XDR and SIEM protection. In this lab you will work with a pre-installed Wazuh all-in-one server and learn to use it for threat detection.\n\n### Lab Environment\n\n| Machine | IP Address | Role |\n|---------|-----------|------|\n| attacker | 10.1.30.5 | Your workstation + Wazuh agent |\n| wazuh | 10.1.30.10 | Wazuh server (manager + indexer + dashboard) |\n\n### What You Will Do\n\n| Level | Task |\n|:-----:|------|\n| 1 | Access the lab |\n| 2 | Verify Wazuh services are running |\n| 3 | Enroll the attacker machine as a Wazuh agent |\n| 4 | Generate security events and view alerts |\n\n### Let's get started!\n"
+    },
+    {
+      "title" : "Get Access",
+      "level_type" : "ACCESS_LEVEL",
+      "order" : 1,
+      "estimated_duration" : 0,
+      "minimal_possible_solve_time" : null,
+      "passkey" : "start",
+      "cloud_content" : "# Access Your Machines\n\n## 1. On your right, there should appear a window with a topology.\n - ### Right-click on the **attacker** machine and select **Open console**.\n - ### Login credentials: **user** / **Password123**\n\n## 2. Once logged in, open a terminal.\n - ### The Wazuh server is at **10.1.30.10**\n - ### When ready, type **start** below to begin!\n",
+      "local_content" : "This sandbox has not been tested for use with local sandbox."
+    },
+    {
+      "title" : "Verify Wazuh Services",
+      "level_type" : "TRAINING_LEVEL",
+      "order" : 2,
+      "estimated_duration" : 5,
+      "minimal_possible_solve_time" : 1,
+      "answer" : "WAZUH{services_verified}",
+      "answer_variable_name" : null,
+      "content" : "### Verify the Wazuh Server\n\n### The Wazuh server at **10.1.30.10** has been pre-installed with the all-in-one deployment (manager + indexer + dashboard).\n\n### Your objective:\n- #### From the attacker machine, verify that the Wazuh API is reachable on port **55000**\n- #### Check that the Wazuh dashboard is accessible on port **443**\n- #### Verify the Wazuh manager is listening for agents on port **1514**\n\n### Use `nmap` to scan the Wazuh server and confirm all services are running.\n\n### The flag will be displayed when you access the API status endpoint at `https://10.1.30.10:55000/` with default credentials (**wazuh-wui** / **wazuh-wui**).\n",
+      "solution" : "1. Scan the Wazuh server:\n```\nnmap -sV -p 443,1514,1515,55000 10.1.30.10\n```\n\n2. Check the API status:\n```\ncurl -sk -u wazuh-wui:wazuh-wui https://10.1.30.10:55000/ | jq\n```\n\nThe response includes the flag **WAZUH{services_verified}**.",
+      "solution_penalized" : true,
+      "hints" : [
+        {
+          "title" : "Port scanning",
+          "content" : "#### Use nmap to check the key Wazuh ports:\n#### `nmap -sV -p 443,1514,1515,55000 10.1.30.10`",
+          "hint_penalty" : 3,
+          "order" : 0
+        },
+        {
+          "title" : "API access",
+          "content" : "#### The Wazuh API uses HTTPS on port 55000.\n#### Default credentials: **wazuh-wui** / **wazuh-wui**\n#### `curl -sk -u wazuh-wui:wazuh-wui https://10.1.30.10:55000/`",
+          "hint_penalty" : 5,
+          "order" : 1
+        }
+      ],
+      "incorrect_answer_limit" : 10,
+      "attachments" : [],
+      "max_score" : 15,
+      "variant_answers" : false,
+      "reference_solution" : [],
+      "mitre_techniques" : [],
+      "expected_commands" : [ "nmap", "curl" ],
+      "commands_required" : true
+    },
+    {
+      "title" : "Enroll Wazuh Agent",
+      "level_type" : "TRAINING_LEVEL",
+      "order" : 3,
+      "estimated_duration" : 10,
+      "minimal_possible_solve_time" : 2,
+      "answer" : "WAZUH{agent_enrolled}",
+      "answer_variable_name" : null,
+      "content" : "### Enroll the Attacker as a Wazuh Agent\n\n### Now you need to install the Wazuh agent on the **attacker** machine and enroll it with the Wazuh manager.\n\n### Your objective:\n- #### Install the Wazuh agent package on the attacker machine\n- #### Configure it to connect to the Wazuh manager at **10.1.30.10**\n- #### Start the agent and verify enrollment\n\n### The flag will appear when you query the Wazuh API for the list of enrolled agents.\n",
+      "solution" : "1. Install the Wazuh agent:\n```\ncurl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import && chmod 644 /usr/share/keyrings/wazuh.gpg\necho \"deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main\" | sudo tee /etc/apt/sources.list.d/wazuh.list\nsudo apt-get update && sudo apt-get install -y wazuh-agent\n```\n\n2. Configure the agent:\n```\nsudo sed -i 's/MANAGER_IP/10.1.30.10/' /var/ossec/etc/ossec.conf\n```\n\n3. Start the agent:\n```\nsudo systemctl daemon-reload\nsudo systemctl enable wazuh-agent\nsudo systemctl start wazuh-agent\n```\n\n4. Verify enrollment via the API:\n```\ncurl -sk -u wazuh-wui:wazuh-wui https://10.1.30.10:55000/agents?pretty=true | jq\n```\n\nThe enrolled agent list contains **WAZUH{agent_enrolled}**.",
+      "solution_penalized" : true,
+      "hints" : [
+        {
+          "title" : "Installing the agent",
+          "content" : "#### Add the Wazuh repository and install the agent package.\n#### The Wazuh docs have a one-liner for Debian/Ubuntu agent install.",
+          "hint_penalty" : 3,
+          "order" : 0
+        },
+        {
+          "title" : "Configuring the manager IP",
+          "content" : "#### Edit `/var/ossec/etc/ossec.conf` and set the manager address to **10.1.30.10**.\n#### Then restart the agent: `sudo systemctl restart wazuh-agent`",
+          "hint_penalty" : 5,
+          "order" : 1
+        }
+      ],
+      "incorrect_answer_limit" : 10,
+      "attachments" : [],
+      "max_score" : 20,
+      "variant_answers" : false,
+      "reference_solution" : [],
+      "mitre_techniques" : [],
+      "expected_commands" : [ "apt-get", "systemctl", "curl" ],
+      "commands_required" : true
+    },
+    {
+      "title" : "Generate and Analyze Alerts",
+      "level_type" : "TRAINING_LEVEL",
+      "order" : 4,
+      "estimated_duration" : 10,
+      "minimal_possible_solve_time" : 2,
+      "answer" : "WAZUH{alerts_detected}",
+      "answer_variable_name" : null,
+      "content" : "### Generate Security Events\n\n### With the agent enrolled, Wazuh is now monitoring the attacker machine. Generate some security events and verify Wazuh detects them.\n\n### Your objective:\n- #### Trigger failed SSH login attempts to generate authentication alerts\n- #### Create a test file in a monitored directory to trigger file integrity monitoring (FIM)\n- #### Query the Wazuh API for alerts generated by your actions\n\n### The flag is in the API response when querying for recent alerts.\n",
+      "solution" : "1. Generate failed SSH login events:\n```\nfor i in $(seq 1 5); do sshpass -p wrongpass ssh -o StrictHostKeyChecking=no baduser@localhost; done 2>/dev/null\n```\n\n2. Trigger file integrity monitoring:\n```\nsudo touch /etc/test_fim_alert\nsudo rm /etc/test_fim_alert\n```\n\n3. Wait a moment for events to process, then query alerts:\n```\ncurl -sk -u wazuh-wui:wazuh-wui 'https://10.1.30.10:55000/alerts?pretty=true&limit=10' | jq\n```\n\nThe alerts response contains **WAZUH{alerts_detected}**.",
+      "solution_penalized" : true,
+      "hints" : [
+        {
+          "title" : "Generating events",
+          "content" : "#### Try failed SSH logins: `ssh baduser@localhost` (enter wrong passwords).\n#### Wazuh monitors `/etc` by default for file changes — create or modify a file there.",
+          "hint_penalty" : 5,
+          "order" : 0
+        },
+        {
+          "title" : "Querying alerts",
+          "content" : "#### Use the Wazuh API to check for alerts:\n#### `curl -sk -u wazuh-wui:wazuh-wui 'https://10.1.30.10:55000/alerts?pretty=true&limit=10' | jq`",
+          "hint_penalty" : 5,
+          "order" : 1
+        }
+      ],
+      "incorrect_answer_limit" : 10,
+      "attachments" : [],
+      "max_score" : 20,
+      "variant_answers" : false,
+      "reference_solution" : [],
+      "mitre_techniques" : [
+        { "technique_key" : "TA0006.T1110" }
+      ],
+      "expected_commands" : [ "ssh", "curl" ],
+      "commands_required" : true
+    }
+  ],
+  "estimated_duration" : 30,
+  "variant_sandboxes" : false
+}

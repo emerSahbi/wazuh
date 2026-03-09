@@ -1,0 +1,33 @@
+---
+- name: Install prerequisites
+  apt:
+    update_cache: true
+    name:
+      - curl
+      - unzip
+      - ca-certificates
+    state: present
+
+- name: Download Wazuh installer
+  get_url:
+    url: "https://packages.wazuh.com/4.7/wazuh-install.sh"
+    dest: "/root/wazuh-install.sh"
+    mode: "0755"
+
+- name: Run Wazuh AIO installer (first time only)
+  command: "/root/wazuh-install.sh -a -i"
+  args:
+    creates: "/var/ossec/bin/wazuh-control"
+
+- name: Check core services
+  shell: |
+    set -e
+    systemctl is-active wazuh-manager
+    systemctl is-active wazuh-indexer || true
+    systemctl is-active wazuh-dashboard || true
+  changed_when: false
+
+- name: Show listening ports (sanity)
+  shell: |
+    ss -lntup | egrep ':(1514|1515|55000|443)\b' || true
+  changed_when: false
