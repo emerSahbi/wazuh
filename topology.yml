@@ -6,6 +6,11 @@ hosts:
       image: kali
       man_user: debian
     flavor: m1.small
+      - name: attackers
+    base_box:
+      image: kali
+      man_user: debian
+    flavor: m1.small
 
   - name: wazuh
     base_box:
