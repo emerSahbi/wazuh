@@ -1,4 +1,4 @@
-name: wazuh-testing-lab
+name: wazuh-testing-labs
 
 hosts:
   - name: attacker
