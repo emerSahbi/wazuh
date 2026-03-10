@@ -1,0 +1,17 @@
+---
+- name: Install basic packages
+  apt:
+    update_cache: true
+    name:
+      - curl
+      - openssh-server
+      - apt-transport-https
+      - lsb-release
+      - gnupg
+    state: present
+
+- name: Ensure SSH is enabled and running
+  systemd:
+    name: ssh
+    enabled: true
+    state: started

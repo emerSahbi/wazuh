@@ -61,8 +61,8 @@ resource "openstack_networking_secgroup_rule_v2" "wazuh_dashboard" {
   direction         = "ingress"
   ethertype         = "IPv4"
   protocol          = "tcp"
-  port_range_min    = 5601
-  port_range_max    = 5601
+  port_range_min    = 443
+  port_range_max    = 443
   remote_ip_prefix  = var.man_cidr
   security_group_id = openstack_networking_secgroup_v2.wazuh_from_man.id
 }

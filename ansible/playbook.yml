@@ -55,7 +55,7 @@
 
     - name: Show listening ports (sanity)
       ansible.builtin.shell: |
-        ss -lntup | egrep ':(1514|1515|55000|5601)\b' || true
+        ss -lntup | egrep ':(1514|1515|55000|443)\b' || true
       changed_when: false
 
 - name: Verify MAN can reach Wazuh services over MAN network
@@ -75,7 +75,7 @@
     - name: Test TCP ports
       ansible.builtin.shell: |
         set -e
-        for p in 22 1514 1515 55000 5601; do
+        for p in 22 1514 1515 55000 443; do
           nc -zvw3 {{ wazuh_ip }} $p
         done
       changed_when: false

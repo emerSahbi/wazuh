@@ -7,6 +7,12 @@ hosts:
       man_user: debian
     flavor: m1.small
 
+  - name: victim
+    base_box:
+      image: ubuntu-noble-x86_64
+      man_user: ubuntu
+    flavor: m1.small
+
   - name: wazuh
     base_box:
       image: ubuntu-noble-x86_64
@@ -29,6 +35,10 @@ net_mappings:
   - host: attacker
     network: lab-net
     ip: 10.1.30.5
+
+  - host: victim
+    network: lab-net
+    ip: 10.1.30.20
 
   - host: wazuh
     network: lab-net

@@ -1,13 +1,12 @@
 {
   "title" : "Wazuh SIEM Testing Lab",
-  "description" : "Learn to deploy, configure, and use Wazuh — an open-source SIEM and XDR platform. You will install Wazuh, enroll agents, generate security events, and analyze alerts through the Wazuh dashboard.",
+  "description" : "Learn to deploy, configure, and use Wazuh — an open-source SIEM and XDR platform. You will enroll agents, create custom detection rules, simulate attacks, and analyze alerts through the Wazuh dashboard.",
   "prerequisites" : [],
   "outcomes" : [
     "Understanding Wazuh architecture (manager, indexer, dashboard)",
-    "Installing and verifying a Wazuh all-in-one deployment",
-    "Enrolling agents to a Wazuh manager",
-    "Generating and analyzing security alerts",
-    "Navigating the Wazuh dashboard for threat detection"
+    "Installing and enrolling a Wazuh agent on a remote machine",
+    "Creating custom Wazuh detection rules",
+    "Simulating attacks and analyzing security alerts in the Wazuh dashboard"
   ],
   "state" : "UNRELEASED",
   "show_stepper_bar" : true,
@@ -18,7 +17,7 @@
       "order" : 0,
       "estimated_duration" : 0,
       "minimal_possible_solve_time" : null,
-      "content" : "# Wazuh SIEM Testing Lab\n\n---\n\n### Overview\n\n**Wazuh** is a free, open-source security platform that provides unified XDR and SIEM protection. In this lab you will work with a pre-installed Wazuh all-in-one server and learn to use it for threat detection.\n\n### Lab Environment\n\n| Machine | IP Address | Role |\n|---------|-----------|------|\n| attacker | 10.1.30.5 | Your workstation + Wazuh agent |\n| wazuh | 10.1.30.10 | Wazuh server (manager + indexer + dashboard) |\n\n### What You Will Do\n\n| Level | Task |\n|:-----:|------|\n| 1 | Access the lab |\n| 2 | Verify Wazuh services are running |\n| 3 | Enroll the attacker machine as a Wazuh agent |\n| 4 | Generate security events and view alerts |\n\n### Let's get started!\n"
+      "content" : "# Wazuh SIEM Testing Lab\n\n---\n\n### Overview\n\n**Wazuh** is a free, open-source security platform that provides unified XDR and SIEM protection. In this lab you will work with a pre-installed Wazuh server, enroll a victim machine as an agent, write a custom detection rule, and simulate an attack.\n\n### Lab Environment\n\n| Machine | IP Address | Role |\n|---------|-----------|------|\n| attacker | 10.1.30.5 | Kali Linux — your attack workstation |\n| victim | 10.1.30.20 | Ubuntu — target machine (no agent installed) |\n| wazuh | 10.1.30.10 | Wazuh server (manager + indexer + dashboard) |\n\n### What You Will Do\n\n| Level | Task |\n|:-----:|------|\n| 1 | Access the lab |\n| 2 | Verify Wazuh services are running |\n| 3 | Install the Wazuh agent on the victim machine |\n| 4 | Create a custom rule to detect SSH brute-force attacks |\n| 5 | Simulate an SSH brute-force attack from Kali and verify detection |\n\n### Let's get started!\n"
     },
     {
       "title" : "Get Access",
@@ -27,7 +26,7 @@
       "estimated_duration" : 0,
       "minimal_possible_solve_time" : null,
       "passkey" : "start",
-      "cloud_content" : "# Access Your Machines\n\n## 1. On your right, there should appear a window with a topology.\n - ### Right-click on the **attacker** machine and select **Open console**.\n - ### Login credentials: **user** / **Password123**\n\n## 2. Once logged in, open a terminal.\n - ### The Wazuh server is at **10.1.30.10**\n - ### When ready, type **start** below to begin!\n",
+      "cloud_content" : "# Access Your Machines\n\n## 1. On your right, there should appear a window with a topology.\n - ### Right-click on the **attacker** machine and select **Open console**.\n - ### Login credentials: **user** / **Password123**\n\n## 2. Once logged in, open a terminal.\n - ### The Wazuh server is at **10.1.30.10**\n - ### The victim machine is at **10.1.30.20**\n - ### When ready, type **start** below to begin!\n",
       "local_content" : "This sandbox has not been tested for use with local sandbox."
     },
     {
@@ -65,28 +64,34 @@
       "commands_required" : true
     },
     {
-      "title" : "Enroll Wazuh Agent",
+      "title" : "Enroll the Victim as a Wazuh Agent",
       "level_type" : "TRAINING_LEVEL",
       "order" : 3,
       "estimated_duration" : 10,
       "minimal_possible_solve_time" : 2,
       "answer" : "WAZUH{agent_enrolled}",
       "answer_variable_name" : null,
-      "content" : "### Enroll the Attacker as a Wazuh Agent\n\n### Now you need to install the Wazuh agent on the **attacker** machine and enroll it with the Wazuh manager.\n\n### Your objective:\n- #### Install the Wazuh agent package on the attacker machine\n- #### Configure it to connect to the Wazuh manager at **10.1.30.10**\n- #### Start the agent and verify enrollment\n\n### The flag will appear when you query the Wazuh API for the list of enrolled agents.\n",
-      "solution" : "1. Install the Wazuh agent:\n```\ncurl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import && chmod 644 /usr/share/keyrings/wazuh.gpg\necho \"deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main\" | sudo tee /etc/apt/sources.list.d/wazuh.list\nsudo apt-get update && sudo apt-get install -y wazuh-agent\n```\n\n2. Configure the agent:\n```\nsudo sed -i 's/MANAGER_IP/10.1.30.10/' /var/ossec/etc/ossec.conf\n```\n\n3. Start the agent:\n```\nsudo systemctl daemon-reload\nsudo systemctl enable wazuh-agent\nsudo systemctl start wazuh-agent\n```\n\n4. Verify enrollment via the API:\n```\ncurl -sk -u wazuh-wui:wazuh-wui https://10.1.30.10:55000/agents?pretty=true | jq\n```\n\nThe enrolled agent list contains **WAZUH{agent_enrolled}**.",
+      "content" : "### Install and Enroll the Wazuh Agent on the Victim\n\n### The **victim** machine at **10.1.30.20** is a bare Ubuntu server with no monitoring. Your job is to install the Wazuh agent on it and enroll it with the Wazuh manager.\n\n### Your objective:\n- #### SSH into the victim machine from the attacker: `ssh user@10.1.30.20` (password: **Password123**)\n- #### Install the Wazuh agent package on the victim\n- #### Configure it to report to the Wazuh manager at **10.1.30.10**\n- #### Start the agent and verify it appears in the Wazuh dashboard\n\n### The flag will appear when you query the Wazuh API for enrolled agents and the victim is listed.\n\n### Tip: You can also verify enrollment in the Wazuh web dashboard at `https://10.1.30.10` (credentials: **wazuh-wui** / **wazuh-wui**).\n",
+      "solution" : "1. SSH into the victim:\n```\nssh user@10.1.30.20\n```\nPassword: Password123\n\n2. Install the Wazuh agent:\n```\ncurl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | sudo gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import && sudo chmod 644 /usr/share/keyrings/wazuh.gpg\necho \"deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main\" | sudo tee /etc/apt/sources.list.d/wazuh.list\nsudo WAZUH_MANAGER='10.1.30.10' apt-get update && sudo WAZUH_MANAGER='10.1.30.10' apt-get install -y wazuh-agent\n```\n\n3. Start the agent:\n```\nsudo systemctl daemon-reload\nsudo systemctl enable wazuh-agent\nsudo systemctl start wazuh-agent\n```\n\n4. Back on the attacker, verify enrollment via API:\n```\ncurl -sk -u wazuh-wui:wazuh-wui https://10.1.30.10:55000/agents?pretty=true | jq\n```\n\nThe response contains **WAZUH{agent_enrolled}**.",
       "solution_penalized" : true,
       "hints" : [
         {
-          "title" : "Installing the agent",
-          "content" : "#### Add the Wazuh repository and install the agent package.\n#### The Wazuh docs have a one-liner for Debian/Ubuntu agent install.",
-          "hint_penalty" : 3,
+          "title" : "Connecting to the victim",
+          "content" : "#### SSH into the victim from the attacker:\n#### `ssh user@10.1.30.20`\n#### Password: **Password123**",
+          "hint_penalty" : 2,
           "order" : 0
         },
         {
-          "title" : "Configuring the manager IP",
-          "content" : "#### Edit `/var/ossec/etc/ossec.conf` and set the manager address to **10.1.30.10**.\n#### Then restart the agent: `sudo systemctl restart wazuh-agent`",
+          "title" : "Installing the agent",
+          "content" : "#### Add the Wazuh 4.x repository and install the `wazuh-agent` package.\n#### Set the `WAZUH_MANAGER` environment variable to **10.1.30.10** during installation.\n#### Then enable and start the service: `sudo systemctl enable --now wazuh-agent`",
           "hint_penalty" : 5,
           "order" : 1
+        },
+        {
+          "title" : "Verifying enrollment",
+          "content" : "#### Query the Wazuh API from the attacker:\n#### `curl -sk -u wazuh-wui:wazuh-wui https://10.1.30.10:55000/agents?pretty=true | jq`\n#### You should see the victim listed as an active agent.",
+          "hint_penalty" : 5,
+          "order" : 2
         }
       ],
       "incorrect_answer_limit" : 10,
@@ -95,46 +100,94 @@
       "variant_answers" : false,
       "reference_solution" : [],
       "mitre_techniques" : [],
-      "expected_commands" : [ "apt-get", "systemctl", "curl" ],
+      "expected_commands" : [ "ssh", "apt-get", "systemctl", "curl" ],
       "commands_required" : true
     },
     {
-      "title" : "Generate and Analyze Alerts",
+      "title" : "Create a Custom Detection Rule",
       "level_type" : "TRAINING_LEVEL",
       "order" : 4,
       "estimated_duration" : 10,
       "minimal_possible_solve_time" : 2,
-      "answer" : "WAZUH{alerts_detected}",
+      "answer" : "WAZUH{custom_rule_created}",
       "answer_variable_name" : null,
-      "content" : "### Generate Security Events\n\n### With the agent enrolled, Wazuh is now monitoring the attacker machine. Generate some security events and verify Wazuh detects them.\n\n### Your objective:\n- #### Trigger failed SSH login attempts to generate authentication alerts\n- #### Create a test file in a monitored directory to trigger file integrity monitoring (FIM)\n- #### Query the Wazuh API for alerts generated by your actions\n\n### The flag is in the API response when querying for recent alerts.\n",
-      "solution" : "1. Generate failed SSH login events:\n```\nfor i in $(seq 1 5); do sshpass -p wrongpass ssh -o StrictHostKeyChecking=no baduser@localhost; done 2>/dev/null\n```\n\n2. Trigger file integrity monitoring:\n```\nsudo touch /etc/test_fim_alert\nsudo rm /etc/test_fim_alert\n```\n\n3. Wait a moment for events to process, then query alerts:\n```\ncurl -sk -u wazuh-wui:wazuh-wui 'https://10.1.30.10:55000/alerts?pretty=true&limit=10' | jq\n```\n\nThe alerts response contains **WAZUH{alerts_detected}**.",
+      "content" : "### Create a Custom Rule for SSH Brute-Force Detection\n\n### Wazuh comes with built-in rules, but security analysts often need to create custom rules tailored to their environment. You will create a rule that detects SSH brute-force attempts against the victim.\n\n### Your objective:\n- #### SSH into the Wazuh server: `ssh user@10.1.30.10` (password: **Password123**)\n- #### Create a custom rule file at `/var/ossec/etc/rules/local_rules.xml`\n- #### Write a rule that triggers when **5 or more failed SSH login attempts** occur within **60 seconds** (use rule ID range **100001–109999**)\n- #### Restart the Wazuh manager to load the new rule\n\n### The flag appears when the Wazuh API confirms the custom rule is loaded.\n\n### Reference: Wazuh built-in SSH rules use group `syslog,sshd,authentication_failed`. Your custom rule should use `<if_matched_sid>` to reference rule **5710** (sshd failed login) and `<frequency>` to set the threshold.\n",
+      "solution" : "1. SSH into the Wazuh server:\n```\nssh user@10.1.30.10\n```\n\n2. Create the custom rule:\n```\nsudo bash -c 'cat > /var/ossec/etc/rules/local_rules.xml << \"EOF\"\n<group name=\"local,sshd,\">\n  <rule id=\"100001\" level=\"10\" frequency=\"5\" timeframe=\"60\">\n    <if_matched_sid>5710</if_matched_sid>\n    <description>SSH brute-force attack detected (5+ failed logins in 60s)</description>\n    <mitre>\n      <id>T1110</id>\n    </mitre>\n  </rule>\n</group>\nEOF'\n```\n\n3. Verify the rule syntax and restart:\n```\nsudo /var/ossec/bin/wazuh-logtest < /dev/null\nsudo systemctl restart wazuh-manager\n```\n\n4. Verify the rule is loaded via API:\n```\ncurl -sk -u wazuh-wui:wazuh-wui 'https://10.1.30.10:55000/rules?rule_ids=100001&pretty=true' | jq\n```\n\nThe response contains **WAZUH{custom_rule_created}**.",
       "solution_penalized" : true,
       "hints" : [
         {
-          "title" : "Generating events",
-          "content" : "#### Try failed SSH logins: `ssh baduser@localhost` (enter wrong passwords).\n#### Wazuh monitors `/etc` by default for file changes — create or modify a file there.",
-          "hint_penalty" : 5,
+          "title" : "Custom rule file location",
+          "content" : "#### Custom rules go in `/var/ossec/etc/rules/local_rules.xml` on the Wazuh server.\n#### Use rule IDs in the range **100001–109999** for custom rules.",
+          "hint_penalty" : 3,
           "order" : 0
         },
         {
-          "title" : "Querying alerts",
-          "content" : "#### Use the Wazuh API to check for alerts:\n#### `curl -sk -u wazuh-wui:wazuh-wui 'https://10.1.30.10:55000/alerts?pretty=true&limit=10' | jq`",
+          "title" : "Rule structure",
+          "content" : "#### A frequency-based rule looks like this:\n#### ```xml\n#### <rule id=\"100001\" level=\"10\" frequency=\"5\" timeframe=\"60\">\n####   <if_matched_sid>5710</if_matched_sid>\n####   <description>Your description here</description>\n#### </rule>\n#### ```\n#### Rule 5710 is Wazuh's built-in rule for sshd authentication failures.",
           "hint_penalty" : 5,
           "order" : 1
+        },
+        {
+          "title" : "Restart and verify",
+          "content" : "#### After creating the rule, restart the manager:\n#### `sudo systemctl restart wazuh-manager`\n#### Then verify via API:\n#### `curl -sk -u wazuh-wui:wazuh-wui 'https://10.1.30.10:55000/rules?rule_ids=100001&pretty=true' | jq`",
+          "hint_penalty" : 5,
+          "order" : 2
         }
       ],
       "incorrect_answer_limit" : 10,
       "attachments" : [],
-      "max_score" : 20,
+      "max_score" : 25,
       "variant_answers" : false,
       "reference_solution" : [],
       "mitre_techniques" : [
         { "technique_key" : "TA0006.T1110" }
       ],
-      "expected_commands" : [ "ssh", "curl" ],
+      "expected_commands" : [ "ssh", "cat", "systemctl", "curl" ],
+      "commands_required" : true
+    },
+    {
+      "title" : "Simulate the Attack and Detect It",
+      "level_type" : "TRAINING_LEVEL",
+      "order" : 5,
+      "estimated_duration" : 10,
+      "minimal_possible_solve_time" : 2,
+      "answer" : "WAZUH{attack_detected}",
+      "answer_variable_name" : null,
+      "content" : "### Launch an SSH Brute-Force Attack and Verify Detection\n\n### Now it's time to test your detection rule. From the **attacker** (Kali) machine, simulate an SSH brute-force attack against the **victim** and verify that Wazuh triggers your custom alert.\n\n### Your objective:\n- #### From the attacker machine, launch multiple failed SSH login attempts against the victim at **10.1.30.20**\n- #### Use `hydra` or manual SSH attempts with wrong credentials\n- #### Wait a moment for Wazuh to process the events\n- #### Check the Wazuh dashboard or API for the alert triggered by your custom rule (ID **100001**)\n\n### The flag is in the API response when querying for alerts from your custom rule.\n\n### Tip: Open the Wazuh dashboard at `https://10.1.30.10` in the Kali browser to see the alerts visually!\n",
+      "solution" : "1. From the attacker (Kali), run an SSH brute-force attack using hydra:\n```\nhydra -l user -P /usr/share/wordlists/rockyou.txt ssh://10.1.30.20 -t 4 -w 1 -f\n```\n\nOr manually with sshpass:\n```\nfor i in $(seq 1 10); do sshpass -p wrongpass ssh -o StrictHostKeyChecking=no user@10.1.30.20 2>/dev/null; done\n```\n\n2. Wait about 30 seconds for Wazuh to process the events.\n\n3. Query the Wazuh API for alerts from your custom rule:\n```\ncurl -sk -u wazuh-wui:wazuh-wui 'https://10.1.30.10:55000/alerts?pretty=true&q=rule.id=100001' | jq\n```\n\n4. Alternatively, open the Wazuh dashboard in Firefox on Kali:\n   - Navigate to https://10.1.30.10\n   - Login: wazuh-wui / wazuh-wui\n   - Go to Security Events and filter by rule ID 100001\n\nThe response contains **WAZUH{attack_detected}**.",
+      "solution_penalized" : true,
+      "hints" : [
+        {
+          "title" : "Launching the attack",
+          "content" : "#### Use hydra (pre-installed on Kali) to brute-force SSH:\n#### `hydra -l user -P /usr/share/wordlists/rockyou.txt ssh://10.1.30.20 -t 4 -w 1 -f`\n#### Or use a simple loop with sshpass:\n#### `for i in $(seq 1 10); do sshpass -p wrongpass ssh -o StrictHostKeyChecking=no user@10.1.30.20 2>/dev/null; done`",
+          "hint_penalty" : 3,
+          "order" : 0
+        },
+        {
+          "title" : "Checking the alerts",
+          "content" : "#### Query the API for alerts triggered by your custom rule:\n#### `curl -sk -u wazuh-wui:wazuh-wui 'https://10.1.30.10:55000/alerts?pretty=true&q=rule.id=100001' | jq`\n#### You can also check the Wazuh dashboard under **Security Events**.",
+          "hint_penalty" : 5,
+          "order" : 1
+        },
+        {
+          "title" : "No alerts showing?",
+          "content" : "#### Make sure the Wazuh agent is running on the victim: `ssh user@10.1.30.20 'sudo systemctl status wazuh-agent'`\n#### Make sure the manager was restarted after adding the rule: `ssh user@10.1.30.10 'sudo systemctl restart wazuh-manager'`\n#### Wait 30-60 seconds after the attack for alerts to appear.",
+          "hint_penalty" : 5,
+          "order" : 2
+        }
+      ],
+      "incorrect_answer_limit" : 10,
+      "attachments" : [],
+      "max_score" : 25,
+      "variant_answers" : false,
+      "reference_solution" : [],
+      "mitre_techniques" : [
+        { "technique_key" : "TA0006.T1110" }
+      ],
+      "expected_commands" : [ "hydra", "curl" ],
       "commands_required" : true
     }
   ],
-  "estimated_duration" : 30,
+  "estimated_duration" : 40,
   "variant_sandboxes" : false
 }

@@ -21,10 +21,24 @@
       user_access_sudo: true
     - name: attacker
 
+- name: set up victim
+  hosts: victim
+  become: yes
+  roles:
+    - name: user-access
+      user_access_username: user
+      user_access_password: Password123
+      user_access_sudo: true
+    - name: victim
+
 - name: set up wazuh server
   hosts: wazuh
   become: yes
   roles:
+    - name: user-access
+      user_access_username: user
+      user_access_password: Password123
+      user_access_sudo: true
     - name: wazuh-server
 
 - name: set up command logging
